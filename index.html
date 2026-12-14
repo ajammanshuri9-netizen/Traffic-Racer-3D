@@ -13,75 +13,75 @@
             position: absolute; inset: 0;
             background: linear-gradient(180deg, rgba(10,15,25,0.45) 0%, rgba(10,15,25,0.12) 55%, rgba(10,15,25,0.85) 100%);
             display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            z-index: 30; color: #fff; text-align: center; padding: 18px 16px 24px;
+            z-index: 30; color: #fff; text-align: center; padding: 48px 16px 24px;
         }
         .top-header { display: flex; flex-direction: column; align-items: center; }
         #startScreen h1 {
-            font-size: 38px; font-weight: 900; font-style: italic; letter-spacing: 2px;
+            font-size: 36px; font-weight: 900; font-style: italic; letter-spacing: 2px;
             background: linear-gradient(90deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
             margin-bottom: 6px;
         }
         .wallet-bar {
             display: flex; gap: 14px; align-items: center;
-            background: rgba(15, 23, 42, 0.82); padding: 6px 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3);
+            background: rgba(15, 23, 42, 0.85); padding: 6px 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3);
             font-weight: 800; font-size: 14px; color: #facc15;
         }
         .active-car-tag { color: #38bdf8; font-size: 13px; font-weight: 800; margin-top: 6px; text-shadow: 0 2px 6px #000; }
         .menu-btns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
         #playBtn {
-            padding: 14px 42px; font-size: 18px; font-weight: 900; border: none; border-radius: 40px;
+            padding: 14px 40px; font-size: 18px; font-weight: 900; border: none; border-radius: 40px;
             background: linear-gradient(90deg, #f59e0b, #dc2626); color: #fff;
             box-shadow: 0 8px 28px rgba(239, 68, 68, 0.7); letter-spacing: 1.5px;
         }
         #shopBtn {
-            padding: 14px 24px; font-size: 15px; font-weight: 900; border: 2px solid #38bdf8; border-radius: 40px;
-            background: rgba(15, 23, 42, 0.85); color: #7dd3fc;
+            padding: 14px 22px; font-size: 15px; font-weight: 900; border: 2px solid #38bdf8; border-radius: 40px;
+            background: rgba(15, 23, 42, 0.88); color: #7dd3fc;
         }
         #flipCarBtn {
             padding: 12px 16px; font-size: 12px; font-weight: 800; border: 1px solid #94a3b8; border-radius: 30px;
-            background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
+            background: rgba(30, 41, 59, 0.88); color: #e2e8f0;
         }
 
         #shopModal {
-            position: absolute; inset: 0; background: rgba(9, 13, 22, 0.95);
-            display: none; flex-direction: column; align-items: center; justify-content: center;
+            position: absolute; inset: 0; background: rgba(9, 13, 22, 0.96);
+            display: none; flex-direction: column; align-items: center; justify-content: flex-start;
             z-index: 40; color: #fff; padding: 14px; text-align: center; overflow-y: auto;
         }
-        #shopModal h2 { font-size: 24px; font-weight: 900; color: #facc15; margin-bottom: 10px; }
-        .shop-section-title { font-size: 12px; font-weight: 800; color: #94a3b8; letter-spacing: 1.5px; margin: 6px 0; text-transform: uppercase; }
-        .iap-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
+        #shopModal h2 { font-size: 22px; font-weight: 900; color: #facc15; margin-bottom: 6px; }
+        .shop-section-title { font-size: 11px; font-weight: 800; color: #94a3b8; letter-spacing: 1.5px; margin: 6px 0; text-transform: uppercase; }
+        .iap-grid { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 10px; }
         .iap-item {
-            background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px; width: 175px;
+            background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 10px; width: 162px;
             display: flex; flex-direction: column; justify-content: space-between;
         }
-        .iap-item.selected-card { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245, 158, 11, 0.4); }
-        .iap-item h3 { font-size: 14px; margin-bottom: 4px; color: #f8fafc; }
-        .iap-item p { font-size: 11px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.3; }
-        .btn-row { display: flex; gap: 6px; }
+        .iap-item.selected-card { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245, 158, 11, 0.45); }
+        .iap-item h3 { font-size: 13px; margin-bottom: 4px; color: #f8fafc; }
+        .iap-item p { font-size: 10px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.3; }
+        .btn-row { display: flex; gap: 5px; }
         .iap-buy {
-            flex: 1; padding: 8px 4px; border: none; border-radius: 8px; font-weight: 900; font-size: 11px;
+            flex: 1; padding: 8px 4px; border: none; border-radius: 8px; font-weight: 900; font-size: 10px;
             background: linear-gradient(90deg, #10b981, #059669); color: #fff;
         }
         .iap-coin-buy { background: linear-gradient(90deg, #f59e0b, #d97706); }
         .iap-equip { background: linear-gradient(90deg, #0284c7, #2563eb); }
         .iap-equipped { background: #475569; color: #e2e8f0; }
-        #closeShop { padding: 10px 34px; border-radius: 20px; border: 1px solid #64748b; background: #0f172a; color: #fff; font-weight: 800; margin-top: 4px; }
+        #closeShop { padding: 10px 34px; border-radius: 20px; border: 1px solid #64748b; background: #0f172a; color: #fff; font-weight: 800; margin: 6px 0 14px; }
 
         #hudLeft { position: absolute; top: 14px; left: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 5; }
         .hud-row { display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.9); font-weight: 800; font-size: 18px; }
         .hud-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(15, 23, 42, 0.55); border: 2px solid rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; font-size: 15px; }
 
         .top-center-bar {
-            position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 12;
+            position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 35;
             display: flex; gap: 8px; align-items: center;
         }
         #volBtn {
-            background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(255,255,255,0.65);
-            color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800;
+            background: rgba(15, 23, 42, 0.85); border: 2px solid rgba(255,255,255,0.65);
+            color: #fff; padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 800;
         }
         #hudShopBtn {
             background: linear-gradient(90deg, #0284c7, #2563eb); border: 2px solid #fff;
-            color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 900;
+            color: #fff; padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 900;
             box-shadow: 0 4px 12px rgba(0,0,0,0.5);
         }
 
@@ -203,9 +203,10 @@
     <script src="GLTFLoader.js"></script>
     <script>
         const CARS_DB = [
-            { id: 0, modelKey: 'car0', name: 'NEXUS RX', tag: 'Starter Supercar • 310 KM/H', coinPrice: 0, moneyPrice: 'FREE', speedMult: 1.0, nitroMult: 1.85, tint: null },
-            { id: 1, modelKey: 'car1', name: 'APEX GT-R', tag: 'Locked • 2nd GLB Car • 350 KM/H', coinPrice: 1000, moneyPrice: '₹79', speedMult: 1.15, nitroMult: 2.05, tint: null },
-            { id: 2, modelKey: 'car0', name: 'PHANTOM X (GOLD)', tag: 'Locked • Hyper V12 • 395 KM/H', coinPrice: 2500, moneyPrice: '₹149', speedMult: 1.32, nitroMult: 2.30, tint: 0xf59e0b }
+            { id: 0, modelKey: 'nexus', name: 'NEXUS RX', tag: 'Starter Supercar • 310 KM/H', coinPrice: 0, moneyPrice: 'FREE', speedMult: 1.0, nitroMult: 1.85 },
+            { id: 1, modelKey: 'vehicle', name: 'APEX GT-R', tag: 'Locked • Sport Edition • 345 KM/H', coinPrice: 800, moneyPrice: '₹69', speedMult: 1.14, nitroMult: 2.0 },
+            { id: 2, modelKey: 'car2', name: 'TURBO COUPE', tag: 'Locked • Track Beast • 375 KM/H', coinPrice: 1600, moneyPrice: '₹99', speedMult: 1.24, nitroMult: 2.15 },
+            { id: 3, modelKey: 'police', name: 'INTERCEPTOR', tag: 'Locked • Police Pursuit • 405 KM/H', coinPrice: 2500, moneyPrice: '₹149', speedMult: 1.35, nitroMult: 2.35 }
         ];
 
         let savedCoins = parseInt(localStorage.getItem('tr3d_coins') || '250');
@@ -555,14 +556,14 @@
         loadedCarPivot.rotation.y = carYawOffset;
         playerCar.add(loadedCarPivot);
 
-        const garageModels = { car0: null, car1: null };
+        const garageModels = { nexus: null, vehicle: null, car2: null, police: null };
 
         function switchPlayerCarModel() {
             while (loadedCarPivot.children.length > 0) {
                 loadedCarPivot.remove(loadedCarPivot.children[0]);
             }
             const carCfg = CARS_DB.find(c => c.id === selectedCarId) || CARS_DB[0];
-            const sourceModel = garageModels[carCfg.modelKey] || garageModels.car0;
+            const sourceModel = garageModels[carCfg.modelKey] || garageModels.nexus;
             if (!sourceModel) return;
 
             const activeClone = sourceModel.clone();
@@ -575,41 +576,33 @@
                         c.material.metalness = 0.45;
                         c.material.roughness = 0.28;
                     }
-                    if (carCfg.tint && c.material.color) {
-                        c.material.color.setHex(carCfg.tint);
-                    }
                 }
             });
             loadedCarPivot.add(activeClone);
         }
 
-        gltfLoader.load('nexus_rx.glb', (gltf) => {
-            garageModels.car0 = fitModelToRoad(gltf.scene, 4.75);
-            switchPlayerCarModel();
-        });
+        // Load all 4 Garage GLB Models
+        gltfLoader.load('nexus_rx.glb', (g) => { garageModels.nexus = fitModelToRoad(g.scene, 4.75); switchPlayerCarModel(); });
+        gltfLoader.load('vehicle.glb', (g) => { garageModels.vehicle = fitModelToRoad(g.scene, 4.6); switchPlayerCarModel(); });
+        gltfLoader.load('car2.glb', (g) => { garageModels.car2 = fitModelToRoad(g.scene, 4.6); switchPlayerCarModel(); });
+        gltfLoader.load('police_car.glb', (g) => { garageModels.police = fitModelToRoad(g.scene, 4.65); switchPlayerCarModel(); });
 
+        // Traffic Vehicles (Mix of traffic_car.glb, police_car.glb & bus.glb)
         const trafficList = [];
         const rightLanes = [2.2, 5.2, 8.2], leftLanes = [-3.5, -7.5];
 
-        function setupSecondCarAndTraffic(secondGltf) {
-            const fittedSecond = fitModelToRoad(secondGltf.scene, 4.55);
-            garageModels.car1 = fittedSecond.clone();
-            switchPlayerCarModel();
-
+        gltfLoader.load('traffic_car.glb', (gltf) => {
+            const baseSedan = fitModelToRoad(gltf.scene, 4.4);
             gltfLoader.load('bus.glb', (busGltf) => {
                 const baseBus = fitModelToRoad(busGltf.scene, 7.4);
                 for (let i = 0; i < 6; i++) {
                     const isLeft = i % 3 === 0, pool = isLeft ? leftLanes : rightLanes, isBus = (i === 3);
-                    const veh = isBus ? baseBus.clone() : fittedSecond.clone();
+                    const veh = isBus ? baseBus.clone() : baseSedan.clone();
                     veh.position.set(pool[Math.floor(Math.random() * pool.length)], 0, -48 * (i + 1));
                     veh.userData = { speed: isLeft ? -0.45 : (0.42 + Math.random() * 0.25), isLeft, halfLen: isBus ? 3.7 : 2.1 };
                     scene.add(veh); trafficList.push(veh);
                 }
             });
-        }
-
-        gltfLoader.load('traffic_car.glb', setupSecondCarAndTraffic, undefined, () => {
-            gltfLoader.load('sports_car.glb', setupSecondCarAndTraffic);
         });
 
         document.getElementById('flipCarBtn').onclick = () => {
