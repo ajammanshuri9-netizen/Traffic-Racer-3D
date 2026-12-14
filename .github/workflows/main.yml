@@ -1,808 +1,89 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Traffic Racer 3D</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-        body { overflow: hidden; background: #0f172a; font-family: 'Segoe UI', Roboto, sans-serif; }
-        canvas { display: block; width: 100vw; height: 100vh; }
+name: Build Traffic Racer 3D (APK & AAB)
 
-        #startScreen {
-            position: absolute; inset: 0;
-            background: linear-gradient(180deg, rgba(10,15,25,0.45) 0%, rgba(10,15,25,0.12) 55%, rgba(10,15,25,0.85) 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: space-between;
-            z-index: 30; color: #fff; text-align: center; padding: 18px 16px 24px;
-        }
-        .top-header { display: flex; flex-direction: column; align-items: center; }
-        #startScreen h1 {
-            font-size: 38px; font-weight: 900; font-style: italic; letter-spacing: 2px;
-            background: linear-gradient(90deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
-        }
-        .wallet-bar {
-            display: flex; gap: 14px; align-items: center;
-            background: rgba(15, 23, 42, 0.82); padding: 6px 18px; border-radius: 20px; border: 1px solid rgba(255,255,255,0.3);
-            font-weight: 800; font-size: 14px; color: #facc15;
-        }
-        .active-car-tag { color: #38bdf8; font-size: 13px; font-weight: 800; margin-top: 6px; text-shadow: 0 2px 6px #000; }
-        .menu-btns { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: center; }
-        #playBtn {
-            padding: 14px 42px; font-size: 18px; font-weight: 900; border: none; border-radius: 40px;
-            background: linear-gradient(90deg, #f59e0b, #dc2626); color: #fff;
-            box-shadow: 0 8px 28px rgba(239, 68, 68, 0.7); letter-spacing: 1.5px;
-        }
-        #shopBtn {
-            padding: 14px 24px; font-size: 15px; font-weight: 900; border: 2px solid #38bdf8; border-radius: 40px;
-            background: rgba(15, 23, 42, 0.85); color: #7dd3fc;
-        }
-        #flipCarBtn {
-            padding: 12px 16px; font-size: 12px; font-weight: 800; border: 1px solid #94a3b8; border-radius: 30px;
-            background: rgba(30, 41, 59, 0.85); color: #e2e8f0;
-        }
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-        #shopModal {
-            position: absolute; inset: 0; background: rgba(9, 13, 22, 0.95);
-            display: none; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 40; color: #fff; padding: 14px; text-align: center; overflow-y: auto;
-        }
-        #shopModal h2 { font-size: 24px; font-weight: 900; color: #facc15; margin-bottom: 10px; }
-        .shop-section-title { font-size: 12px; font-weight: 800; color: #94a3b8; letter-spacing: 1.5px; margin: 6px 0; text-transform: uppercase; }
-        .iap-grid { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; }
-        .iap-item {
-            background: #1e293b; border: 2px solid #334155; border-radius: 14px; padding: 12px; width: 175px;
-            display: flex; flex-direction: column; justify-content: space-between;
-        }
-        .iap-item.selected-card { border-color: #f59e0b; box-shadow: 0 0 16px rgba(245, 158, 11, 0.4); }
-        .iap-item h3 { font-size: 14px; margin-bottom: 4px; color: #f8fafc; }
-        .iap-item p { font-size: 11px; color: #cbd5e1; margin-bottom: 8px; line-height: 1.3; }
-        .btn-row { display: flex; gap: 6px; }
-        .iap-buy {
-            flex: 1; padding: 8px 4px; border: none; border-radius: 8px; font-weight: 900; font-size: 11px;
-            background: linear-gradient(90deg, #10b981, #059669); color: #fff;
-        }
-        .iap-coin-buy { background: linear-gradient(90deg, #f59e0b, #d97706); }
-        .iap-equip { background: linear-gradient(90deg, #0284c7, #2563eb); }
-        .iap-equipped { background: #475569; color: #e2e8f0; }
-        #closeShop { padding: 10px 34px; border-radius: 20px; border: 1px solid #64748b; background: #0f172a; color: #fff; font-weight: 800; margin-top: 4px; }
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        #hudLeft { position: absolute; top: 14px; left: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 5; }
-        .hud-row { display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.9); font-weight: 800; font-size: 18px; }
-        .hud-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(15, 23, 42, 0.55); border: 2px solid rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; font-size: 15px; }
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-        .top-center-bar {
-            position: absolute; top: 14px; left: 50%; transform: translateX(-50%); z-index: 12;
-            display: flex; gap: 8px; align-items: center;
-        }
-        #volBtn {
-            background: rgba(15, 23, 42, 0.72); border: 2px solid rgba(255,255,255,0.65);
-            color: #fff; padding: 6px 12px; border-radius: 20px; font-size: 12px; font-weight: 800;
-        }
-        #hudShopBtn {
-            background: linear-gradient(90deg, #0284c7, #2563eb); border: 2px solid #fff;
-            color: #fff; padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: 900;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.5);
-        }
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-        #hudRight { position: absolute; top: 12px; right: 20px; text-align: right; color: #fff; pointer-events: none; z-index: 5; text-shadow: 0 3px 12px rgba(0,0,0,0.95); }
-        #speedVal { font-size: 46px; font-weight: 900; line-height: 0.95; letter-spacing: -1px; }
-        .kmh-label { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; opacity: 0.95; }
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-        #btnHorn { position: absolute; bottom: 108px; left: 22px; z-index: 5; width: 48px; height: 48px; border-radius: 50%; background: rgba(15, 23, 42, 0.6); border: 2px solid rgba(255,255,255,0.75); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; }
-        #btnHorn:active { transform: scale(0.9); background: #f59e0b; }
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
 
-        .steer-pill { position: absolute; bottom: 20px; left: 18px; z-index: 5; width: 158px; height: 68px; border-radius: 34px; background: rgba(15, 23, 42, 0.78); border: 2px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; box-shadow: 0 6px 20px rgba(0,0,0,0.6); }
-        .steer-arrow { width: 46px; height: 54px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 900; }
-        .steer-arrow:active { color: #38bdf8; transform: scale(1.15); }
-        .steer-title { font-size: 9px; font-weight: 900; color: rgba(255,255,255,0.7); text-align: center; line-height: 1.1; pointer-events: none; }
+      - name: Prepare Assets, Audio, AdMob & Capacitor Android
+        run: |
+          mkdir -p www
+          cp -f index.html www/ 2>/dev/null || true
+          cp -f *.glb www/ 2>/dev/null || true
+          cp -f *.png www/ 2>/dev/null || true
 
-        #btnNitro { position: absolute; bottom: 122px; right: 24px; z-index: 5; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle, rgba(14,165,233,0.55), rgba(3,105,161,0.85)); border: 2px solid #7dd3fc; color: #e0f2fe; font-size: 24px; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(56, 189, 248, 0.65); }
-        #btnNitro:active { transform: scale(0.92); box-shadow: 0 0 32px #38bdf8; }
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: index.html not found! Upload index.html to the repository."
+            exit 1
+          fi
 
-        .pedals-box { position: absolute; bottom: 20px; right: 20px; z-index: 5; display: flex; gap: 14px; align-items: flex-end; }
-        .pedal { background: linear-gradient(180deg, #e2e8f0, #94a3b8); border: 2px solid #fff; border-radius: 8px; box-shadow: 0 6px 15px rgba(0,0,0,0.65); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 5px; padding: 6px; }
-        .pedal:active { transform: scale(0.93) translateY(3px); filter: brightness(0.8); }
-        #btnBrake { width: 46px; height: 64px; }
-        #btnGas { width: 44px; height: 84px; }
-        .dot { width: 6px; height: 6px; border-radius: 50%; background: #1e293b; }
-
-        #speedVignette { position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 2; background: radial-gradient(circle, transparent 52%, rgba(255, 140, 0, 0.28) 100%); transition: opacity 0.2s; }
-
-        #gameOver { position: absolute; inset: 0; background: rgba(10, 12, 18, 0.92); display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; z-index: 25; backdrop-filter: blur(8px); }
-        #gameOver h1 { font-size: 40px; font-weight: 900; color: #ef4444; margin-bottom: 8px; }
-        #gameOver p { font-size: 16px; color: #cbd5e1; margin-bottom: 20px; }
-        .go-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
-        #reviveAdBtn { padding: 13px 26px; font-size: 15px; font-weight: 900; border: none; border-radius: 30px; background: linear-gradient(90deg, #10b981, #059669); color: #fff; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5); }
-        #restartBtn { padding: 13px 34px; font-size: 16px; font-weight: 900; border: none; border-radius: 30px; background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; }
-    </style>
-</head>
-<body>
-    <div id="speedVignette"></div>
-
-    <div id="startScreen">
-        <div class="top-header">
-            <h1>TRAFFIC RACER 3D</h1>
-            <div class="wallet-bar">
-                <span>⭐ <span id="totalCoinsUI">0</span> Coins</span>
-                <span id="adFreeBadge" style="color:#38bdf8; display:none;">• AD-FREE VIP</span>
-            </div>
-            <div class="active-car-tag">ACTIVE CAR: <span id="activeCarLabel">NEXUS RX</span></div>
-        </div>
-        <div class="menu-btns">
-            <button id="playBtn">START RACE</button>
-            <button id="shopBtn">🏎️ CAR SHOP & STORE</button>
-            <button id="flipCarBtn">🔄 ROTATE CAR 180°</button>
-        </div>
-    </div>
-
-    <div id="shopModal">
-        <h2>GARAGE & STORE</h2>
-        <div class="shop-section-title">UNLOCK SUPERCARS (COINS OR BUY)</div>
-        <div class="iap-grid" id="carShopGrid"></div>
-
-        <div class="shop-section-title">VIP PACKS & FREE COINS</div>
-        <div class="iap-grid">
-            <div class="iap-item">
-                <h3>🚫 Remove Ads</h3>
-                <p>No popup ads forever</p>
-                <button class="iap-buy" onclick="purchaseIAP('remove_ads')">BUY ₹49</button>
-            </div>
-            <div class="iap-item">
-                <h3>💰 5,000 Coins</h3>
-                <p>Buy locked supercars fast</p>
-                <button class="iap-buy" onclick="purchaseIAP('coins_5000')">BUY ₹99</button>
-            </div>
-            <div class="iap-item">
-                <h3>🎬 +150 Free Coins</h3>
-                <p>Watch short video ad</p>
-                <button class="iap-buy iap-equip" onclick="watchRewardedAd('shop')">WATCH AD</button>
-            </div>
-        </div>
-        <button id="closeShop">BACK TO HIGHWAY</button>
-    </div>
-
-    <div id="hudLeft">
-        <div class="hud-row"><div class="hud-icon">🛣️</div><span id="distVal">0.0 KM</span></div>
-        <div class="hud-row"><div class="hud-icon">⭐</div><span><span id="coinsVal">0</span> Coins</span></div>
-    </div>
-
-    <div class="top-center-bar">
-        <button id="volBtn">🔊 VOL: MAX</button>
-        <button id="hudShopBtn">🛒 SHOP</button>
-    </div>
-
-    <div id="hudRight">
-        <div id="speedVal">120</div>
-        <div class="kmh-label">KM/H</div>
-    </div>
-
-    <div id="btnHorn">📯</div>
-    <div class="steer-pill">
-        <div class="steer-arrow" id="btnLeft">«</div>
-        <div class="steer-title">TRAFFIC<br>RACER</div>
-        <div class="steer-arrow" id="btnRight">»</div>
-    </div>
-
-    <div id="btnNitro">⚡</div>
-    <div class="pedals-box">
-        <div class="pedal" id="btnBrake"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-        <div class="pedal" id="btnGas"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-    </div>
-
-    <div id="gameOver">
-        <h1>WRECKED!</h1>
-        <p>Distance: <span id="finalDist">0.0 KM</span> &bull; Run Coins: <span id="finalCoins">0</span></p>
-        <div class="go-btns">
-            <button id="reviveAdBtn" onclick="watchRewardedAd('revive')">🎬 REVIVE +100 COINS</button>
-            <button id="restartBtn">MAIN MENU</button>
-        </div>
-    </div>
-
-    <script src="three.min.js"></script>
-    <script src="GLTFLoader.js"></script>
-    <script>
-        const CARS_DB = [
-            { id: 0, modelKey: 'car0', name: 'NEXUS RX', tag: 'Starter Supercar • 310 KM/H', coinPrice: 0, moneyPrice: 'FREE', speedMult: 1.0, nitroMult: 1.85, tint: null },
-            { id: 1, modelKey: 'car1', name: 'APEX GT-R', tag: 'Locked • 2nd GLB Car • 350 KM/H', coinPrice: 1000, moneyPrice: '₹79', speedMult: 1.15, nitroMult: 2.05, tint: null },
-            { id: 2, modelKey: 'car0', name: 'PHANTOM X (GOLD)', tag: 'Locked • Hyper V12 • 395 KM/H', coinPrice: 2500, moneyPrice: '₹149', speedMult: 1.32, nitroMult: 2.30, tint: 0xf59e0b }
-        ];
-
-        let savedCoins = parseInt(localStorage.getItem('tr3d_coins') || '250');
-        let isAdFree = localStorage.getItem('tr3d_adfree') === 'true';
-        let carYawOffset = parseFloat(localStorage.getItem('tr3d_car_yaw') || '0');
-        let ownedCars = JSON.parse(localStorage.getItem('tr3d_owned_cars') || '[0]');
-        let selectedCarId = parseInt(localStorage.getItem('tr3d_selected_car') || '0');
-        let crashCount = 0;
-
-        function saveProgress() {
-            localStorage.setItem('tr3d_coins', savedCoins.toString());
-            localStorage.setItem('tr3d_adfree', isAdFree.toString());
-            localStorage.setItem('tr3d_car_yaw', carYawOffset.toString());
-            localStorage.setItem('tr3d_owned_cars', JSON.stringify(ownedCars));
-            localStorage.setItem('tr3d_selected_car', selectedCarId.toString());
-            document.getElementById('totalCoinsUI').innerText = savedCoins;
-            document.getElementById('adFreeBadge').style.display = isAdFree ? 'inline' : 'none';
-            const activeObj = CARS_DB.find(c => c.id === selectedCarId) || CARS_DB[0];
-            document.getElementById('activeCarLabel').innerText = activeObj.name;
-        }
-
-        function renderCarShop() {
-            const grid = document.getElementById('carShopGrid');
-            grid.innerHTML = '';
-            CARS_DB.forEach(car => {
-                const isOwned = ownedCars.includes(car.id);
-                const isSelected = selectedCarId === car.id;
-                const card = document.createElement('div');
-                card.className = 'iap-item' + (isSelected ? ' selected-card' : '');
-                let actionHtml = '';
-                if (isSelected) {
-                    actionHtml = `<button class="iap-buy iap-equipped">✔ EQUIPPED</button>`;
-                } else if (isOwned) {
-                    actionHtml = `<button class="iap-buy iap-equip" onclick="equipCar(${car.id})">SELECT CAR</button>`;
-                } else {
-                    actionHtml = `<div class="btn-row">
-                        <button class="iap-buy iap-coin-buy" onclick="buyCarWithCoins(${car.id})">⭐ ${car.coinPrice}</button>
-                        <button class="iap-buy" onclick="buyCarWithMoney(${car.id})">BUY ${car.moneyPrice}</button>
-                    </div>`;
-                }
-                card.innerHTML = `<h3>${isOwned ? '🏎️' : '🔒'} ${car.name}</h3><p>${car.tag}</p>${actionHtml}`;
-                grid.appendChild(card);
-            });
-        }
-
-        function equipCar(id) { selectedCarId = id; saveProgress(); switchPlayerCarModel(); renderCarShop(); }
-
-        function buyCarWithCoins(id) {
-            const car = CARS_DB.find(c => c.id === id);
-            if (!car) return;
-            if (savedCoins >= car.coinPrice) {
-                savedCoins -= car.coinPrice; ownedCars.push(id); selectedCarId = id;
-                playCoinSound(); saveProgress(); switchPlayerCarModel(); renderCarShop();
-                alert(`${car.name} Unlocked!`);
-            } else {
-                alert(`Need ${car.coinPrice} Coins! Collect more coins or buy a Coin Pack below.`);
+          if [ ! -f package.json ]; then
+            cat << 'EOF' > package.json
+          {
+            "name": "traffic-racer-3d",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor-community/admob": "^6.0.0",
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/core": "^6.0.0",
+              "three": "0.128.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
             }
-        }
-
-        function buyCarWithMoney(id) {
-            const car = CARS_DB.find(c => c.id === id);
-            if (!car) return;
-            ownedCars.push(id); selectedCarId = id;
-            playCoinSound(); saveProgress(); switchPlayerCarModel(); renderCarShop();
-            alert(`Purchase Successful: ${car.name} Unlocked!`);
-        }
-
-        saveProgress();
-
-        const ADMOB_CONFIG = {
-            interstitialId: 'ca-app-pub-3940256099942544/1033173712',
-            rewardedId: 'ca-app-pub-3940256099942544/5224354917'
-        };
-
-        async function initAdMob() {
-            try {
-                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
-                    const { AdMob } = window.Capacitor.Plugins;
-                    await AdMob.initialize({ requestTrackingAuthorization: true });
-                    if (!isAdFree) await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.interstitialId });
-                    await AdMob.prepareRewardVideoAd({ adId: ADMOB_CONFIG.rewardedId });
-                }
-            } catch (e) {}
-        }
-
-        async function showInterstitialAd() {
-            if (isAdFree) return;
-            try {
-                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
-                    const { AdMob } = window.Capacitor.Plugins;
-                    await AdMob.showInterstitial();
-                    await AdMob.prepareInterstitial({ adId: ADMOB_CONFIG.interstitialId });
-                }
-            } catch (e) {}
-        }
-
-        async function watchRewardedAd(reason) {
-            try {
-                if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
-                    const { AdMob } = window.Capacitor.Plugins;
-                    await AdMob.showRewardVideoAd();
-                    await AdMob.prepareRewardVideoAd({ adId: ADMOB_CONFIG.rewardedId });
-                }
-            } catch (e) {}
-            if (reason === 'shop') {
-                savedCoins += 150; playCoinSound(); saveProgress(); renderCarShop();
-                alert('Reward Granted: +150 Coins!');
-            } else if (reason === 'revive') {
-                savedCoins += 100; saveProgress(); revivePlayer();
-            }
-        }
-
-        function purchaseIAP(sku) {
-            if (sku === 'remove_ads') { isAdFree = true; saveProgress(); alert('VIP Ad-Free Activated!'); }
-            else if (sku === 'coins_5000') { savedCoins += 5000; playCoinSound(); saveProgress(); renderCarShop(); alert('+5,000 Coins Added!'); }
-        }
-
-        function openShopModal() {
-            gameStarted = false;
-            renderCarShop();
-            document.getElementById('shopModal').style.display = 'flex';
-        }
-
-        document.getElementById('shopBtn').onclick = openShopModal;
-        document.getElementById('hudShopBtn').onclick = openShopModal;
-        document.getElementById('closeShop').onclick = () => {
-            document.getElementById('shopModal').style.display = 'none';
-            document.getElementById('startScreen').style.display = 'flex';
-        };
-
-        // 3.5x High-Volume Boosted Audio System
-        let audioCtx = null, masterGain = null, engineOsc = null, engineOsc2 = null, engineGain = null;
-        let volumeLevels = [3.5, 1.5, 0.0], volIdx = 0;
-
-        function initAudio() {
-            if (audioCtx) {
-                if (audioCtx.state === 'suspended') audioCtx.resume();
-                return;
-            }
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            audioCtx = new AudioContextClass();
-
-            const compressor = audioCtx.createDynamicsCompressor();
-            compressor.threshold.setValueAtTime(-12, audioCtx.currentTime);
-            compressor.knee.setValueAtTime(10, audioCtx.currentTime);
-            compressor.ratio.setValueAtTime(8, audioCtx.currentTime);
-            compressor.attack.setValueAtTime(0.005, audioCtx.currentTime);
-            compressor.release.setValueAtTime(0.1, audioCtx.currentTime);
-
-            masterGain = audioCtx.createGain();
-            masterGain.gain.setValueAtTime(volumeLevels[volIdx], audioCtx.currentTime);
-
-            masterGain.connect(compressor);
-            compressor.connect(audioCtx.destination);
-
-            engineOsc = audioCtx.createOscillator();
-            engineOsc2 = audioCtx.createOscillator();
-            const filter = audioCtx.createBiquadFilter();
-            engineGain = audioCtx.createGain();
-
-            engineOsc.type = 'sawtooth';
-            engineOsc.frequency.value = 62;
-            engineOsc2.type = 'square';
-            engineOsc2.frequency.value = 31;
-
-            filter.type = 'lowpass';
-            filter.frequency.value = 420;
-            engineGain.gain.value = 0.75;
-
-            engineOsc.connect(filter);
-            engineOsc2.connect(filter);
-            filter.connect(engineGain);
-            engineGain.connect(masterGain);
-
-            engineOsc.start();
-            engineOsc2.start();
-        }
-
-        document.getElementById('volBtn').addEventListener('click', () => {
-            initAudio();
-            volIdx = (volIdx + 1) % volumeLevels.length;
-            const v = volumeLevels[volIdx];
-            if (masterGain) masterGain.gain.setTargetAtTime(v, audioCtx.currentTime, 0.05);
-            const labels = ['🔊 VOL: MAX', '🔉 VOL: MID', '🔇 MUTED'];
-            document.getElementById('volBtn').innerText = labels[volIdx];
-        });
-
-        function playHorn() {
-            initAudio();
-            [380, 480].forEach(freq => {
-                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.value = freq;
-                g.gain.setValueAtTime(0.95, audioCtx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
-                osc.connect(g); g.connect(masterGain);
-                osc.start(); osc.stop(audioCtx.currentTime + 0.4);
-            });
-        }
-
-        function playCoinSound() {
-            initAudio();
-            const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(1050, audioCtx.currentTime);
-            osc.frequency.setValueAtTime(1480, audioCtx.currentTime + 0.07);
-            g.gain.setValueAtTime(0.9, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.28);
-            osc.connect(g); g.connect(masterGain);
-            osc.start(); osc.stop(audioCtx.currentTime + 0.28);
-        }
-
-        function playCrashSound() {
-            initAudio();
-            const bufferSize = audioCtx.sampleRate * 0.55;
-            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-            const data = buffer.getChannelData(0);
-            for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
-            const noise = audioCtx.createBufferSource(); noise.buffer = buffer;
-            const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 500;
-            const g = audioCtx.createGain();
-            g.gain.setValueAtTime(1.0, audioCtx.currentTime);
-            g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.55);
-            noise.connect(filter); filter.connect(g); g.connect(masterGain);
-            noise.start();
-        }
-
-        document.getElementById('btnHorn').addEventListener('touchstart', e => { e.preventDefault(); playHorn(); });
-        document.getElementById('btnHorn').addEventListener('mousedown', playHorn);
-
-        let gameStarted = false, isGameOver = false;
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x7dd3fc, 0.0022);
-
-        const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 380);
-        camera.position.set(4.5, 2.65, 6.0); camera.lookAt(4.2, 0.9, -18);
-
-        const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.65;
-        document.body.appendChild(renderer.domElement);
-
-        const texLoader = new THREE.TextureLoader();
-        const skyTex = texLoader.load('sky_hd.png');
-        scene.add(new THREE.Mesh(new THREE.SphereGeometry(310, 32, 20), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
-
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x4d7c0f, 1.8));
-        const sunLight = new THREE.DirectionalLight(0xfffbeb, 2.5);
-        sunLight.position.set(22, 48, 25); sunLight.castShadow = true; scene.add(sunLight);
-        const rearRimLight = new THREE.DirectionalLight(0xe0f2fe, 2.2);
-        rearRimLight.position.set(-8, 12, 28); scene.add(rearRimLight);
-
-        const roadTex = texLoader.load('road_diffuse.png');
-        const roadBump = texLoader.load('road_bump.png');
-        [roadTex, roadBump].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 28); });
-
-        const road = new THREE.Mesh(
-            new THREE.PlaneGeometry(22, 480),
-            new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadBump, bumpScale: 0.04, roughness: 0.55, metalness: 0.18 })
-        );
-        road.rotation.x = -Math.PI / 2; road.position.z = -190; road.receiveShadow = true; scene.add(road);
-
-        const terrainGeo = new THREE.PlaneGeometry(460, 480, 36, 36);
-        const posAttr = terrainGeo.attributes.position;
-        for (let i = 0; i < posAttr.count; i++) {
-            const x = posAttr.getX(i), y = posAttr.getY(i);
-            if (Math.abs(x) > 13) posAttr.setZ(i, Math.max(0, (Math.abs(x) - 13) * 0.18 + Math.sin(x * 0.08) * Math.cos(y * 0.08) * 3.8));
-        }
-        terrainGeo.computeVertexNormals();
-        const terrain = new THREE.Mesh(terrainGeo, new THREE.MeshStandardMaterial({ color: 0x4d7c0f, roughness: 0.85 }));
-        terrain.rotation.x = -Math.PI / 2; terrain.position.set(0, -0.05, -190); scene.add(terrain);
-
-        const laneLines = [];
-        const dashGeo = new THREE.PlaneGeometry(0.22, 4.4);
-        const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        for (let z = 15; z > -270; z -= 13) {
-            [-7.5, -3.5, 2.2, 8.2].forEach(x => {
-                const dash = new THREE.Mesh(dashGeo, dashMat);
-                dash.rotation.x = -Math.PI / 2; dash.position.set(x, 0.02, z); scene.add(dash); laneLines.push(dash);
-            });
-        }
-
-        const barrierCanvas = document.createElement('canvas');
-        barrierCanvas.width = 128; barrierCanvas.height = 64;
-        const bCtx = barrierCanvas.getContext('2d');
-        bCtx.fillStyle = '#c2410c'; bCtx.fillRect(0, 0, 128, 64);
-        bCtx.fillStyle = '#f59e0b'; bCtx.fillRect(0, 0, 64, 64);
-        const barrierTex = new THREE.CanvasTexture(barrierCanvas);
-        barrierTex.wrapS = THREE.RepeatWrapping; barrierTex.repeat.set(50, 1);
-        const centerBarrier = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 480), new THREE.MeshStandardMaterial({ map: barrierTex, roughness: 0.5 }));
-        centerBarrier.position.set(-0.6, 0.42, -190); scene.add(centerBarrier);
-
-        const tunnelGroup = new THREE.Group();
-        const tunnelArch = new THREE.Mesh(new THREE.TorusGeometry(11.6, 1.4, 16, 40, Math.PI), new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.4 }));
-        const tunnelTube = new THREE.Mesh(new THREE.CylinderGeometry(11.3, 11.3, 34, 28, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x1e293b, side: THREE.DoubleSide }));
-        tunnelTube.rotation.z = Math.PI / 2; tunnelTube.rotation.y = Math.PI / 2; tunnelTube.position.z = -17;
-        tunnelGroup.add(tunnelArch, tunnelTube); tunnelGroup.position.set(0, 0, -210); scene.add(tunnelGroup);
-
-        function fitModelToRoad(model, targetLength = 4.6) {
-            const box = new THREE.Box3().setFromObject(model);
-            const size = new THREE.Vector3();
-            box.getSize(size);
-            const maxDim = Math.max(size.x, size.z) || 1;
-            const scaleFactor = targetLength / maxDim;
-            model.scale.setScalar(scaleFactor);
-
-            const scaledBox = new THREE.Box3().setFromObject(model);
-            const center = new THREE.Vector3();
-            scaledBox.getCenter(center);
-            model.position.x -= center.x;
-            model.position.z -= center.z;
-            model.position.y -= scaledBox.min.y;
-            return model;
-        }
-
-        const gltfLoader = new THREE.GLTFLoader();
-        const playerCar = new THREE.Group();
-        playerCar.position.set(5.2, 0, 0);
-        scene.add(playerCar);
-
-        const shadowPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 5.0), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.48 }));
-        shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = 0.03;
-        playerCar.add(shadowPlane);
-
-        const flameCanvas = document.createElement('canvas');
-        flameCanvas.width = 64; flameCanvas.height = 128;
-        const fCtx = flameCanvas.getContext('2d');
-        const grad = fCtx.createRadialGradient(32, 24, 4, 32, 64, 58);
-        grad.addColorStop(0, '#ffffff');
-        grad.addColorStop(0.3, '#fde047');
-        grad.addColorStop(0.65, '#f97316');
-        grad.addColorStop(1, 'rgba(239, 68, 68, 0)');
-        fCtx.fillStyle = grad;
-        fCtx.fillRect(0, 0, 64, 128);
-        const fallbackFlameTex = new THREE.CanvasTexture(flameCanvas);
-
-        const flameMat = new THREE.MeshBasicMaterial({ map: fallbackFlameTex, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending });
-        const flameL = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 1.45), flameMat);
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.32, 0.45, 2.75);
-        const flameR = flameL.clone(); flameR.position.x = 0.32;
-        playerCar.add(flameL, flameR);
-
-        let loadedCarPivot = new THREE.Group();
-        loadedCarPivot.rotation.y = carYawOffset;
-        playerCar.add(loadedCarPivot);
-
-        const garageModels = { car0: null, car1: null };
-
-        function switchPlayerCarModel() {
-            while (loadedCarPivot.children.length > 0) {
-                loadedCarPivot.remove(loadedCarPivot.children[0]);
-            }
-            const carCfg = CARS_DB.find(c => c.id === selectedCarId) || CARS_DB[0];
-            const sourceModel = garageModels[carCfg.modelKey] || garageModels.car0;
-            if (!sourceModel) return;
-
-            const activeClone = sourceModel.clone();
-            activeClone.traverse(c => {
-                if (c.isMesh && c.material) {
-                    c.material = c.material.clone();
-                    c.castShadow = true;
-                    c.receiveShadow = true;
-                    if (c.material.metalness !== undefined) {
-                        c.material.metalness = 0.45;
-                        c.material.roughness = 0.28;
-                    }
-                    if (carCfg.tint && c.material.color) {
-                        c.material.color.setHex(carCfg.tint);
-                    }
-                }
-            });
-            loadedCarPivot.add(activeClone);
-        }
-
-        gltfLoader.load('nexus_rx.glb', (gltf) => {
-            garageModels.car0 = fitModelToRoad(gltf.scene, 4.75);
-            switchPlayerCarModel();
-        });
-
-        const trafficList = [];
-        const rightLanes = [2.2, 5.2, 8.2], leftLanes = [-3.5, -7.5];
-
-        function setupSecondCarAndTraffic(secondGltf) {
-            const fittedSecond = fitModelToRoad(secondGltf.scene, 4.55);
-            garageModels.car1 = fittedSecond.clone();
-            switchPlayerCarModel();
-
-            gltfLoader.load('bus.glb', (busGltf) => {
-                const baseBus = fitModelToRoad(busGltf.scene, 7.4);
-                for (let i = 0; i < 6; i++) {
-                    const isLeft = i % 3 === 0, pool = isLeft ? leftLanes : rightLanes, isBus = (i === 3);
-                    const veh = isBus ? baseBus.clone() : fittedSecond.clone();
-                    veh.position.set(pool[Math.floor(Math.random() * pool.length)], 0, -48 * (i + 1));
-                    veh.userData = { speed: isLeft ? -0.45 : (0.42 + Math.random() * 0.25), isLeft, halfLen: isBus ? 3.7 : 2.1 };
-                    scene.add(veh); trafficList.push(veh);
-                }
-            });
-        }
-
-        gltfLoader.load('traffic_car.glb', setupSecondCarAndTraffic, undefined, () => {
-            gltfLoader.load('sports_car.glb', setupSecondCarAndTraffic);
-        });
-
-        document.getElementById('flipCarBtn').onclick = () => {
-            carYawOffset = (carYawOffset === 0) ? Math.PI : 0;
-            loadedCarPivot.rotation.y = carYawOffset;
-            saveProgress();
-        };
-
-        const scenery = [];
-        const autumnTints = [0xea580c, 0xdc2626, 0xf59e0b, 0x4d7c0f];
-        gltfLoader.load('tree.glb', (gltf) => {
-            const baseTree = gltf.scene;
-            for (let z = 10; z > -270; z -= 18) {
-                [-14.5 - Math.random() * 5, 14.5 + Math.random() * 5].forEach((tx, idx) => {
-                    const propGroup = new THREE.Group();
-                    const treeClone = baseTree.clone();
-                    const sc = 0.9 + Math.random() * 0.45;
-                    treeClone.scale.set(sc, sc, sc); treeClone.position.set(tx, 0, 0);
-                    const tintColor = autumnTints[Math.floor(Math.random() * autumnTints.length)];
-                    treeClone.traverse(n => {
-                        if (n.isMesh && n.material && n.material.color) {
-                            n.material = n.material.clone();
-                            n.material.color.setHex(tintColor);
-                        }
-                    });
-                    propGroup.add(treeClone);
-
-                    const poleX = tx > 0 ? 11.4 : -11.4;
-                    const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.8, roughness: 0.3 });
-                    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.14, 7.8, 10), poleMat);
-                    pole.position.set(poleX, 3.9, 0);
-                    const arm = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.1), poleMat);
-                    arm.position.set(poleX + (tx > 0 ? -1.1 : 1.1), 7.7, 0);
-                    propGroup.add(pole, arm);
-
-                    propGroup.position.z = z - idx * 9;
-                    scene.add(propGroup); scenery.push(propGroup);
-                });
-            }
-        });
-
-        const coinsList = [];
-        const coinGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.15, 24);
-        const coinMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9, roughness: 0.15, emissive: 0x713f12 });
-        for (let i = 0; i < 6; i++) {
-            const c = new THREE.Mesh(coinGeo, coinMat);
-            c.rotation.z = Math.PI / 2; c.position.set(rightLanes[i % 3], 0.85, -35 - i * 36);
-            scene.add(c); coinsList.push(c);
-        }
-
-        let runCoins = 0, distanceKm = 0, baseSpeed = 0.95, currentSpeed = baseSpeed;
-        let targetX = 5.2, moveLeft = false, moveRight = false, isNitro = false, isBrake = false, isGas = false;
-
-        const bindBtn = (id, onDown, onUp) => {
-            const el = document.getElementById(id);
-            el.addEventListener('touchstart', (e) => { e.preventDefault(); onDown(); });
-            el.addEventListener('touchend', (e) => { e.preventDefault(); onUp(); });
-            el.addEventListener('mousedown', onDown); el.addEventListener('mouseup', onUp);
-        };
-
-        bindBtn('btnLeft', () => moveLeft = true, () => moveLeft = false);
-        bindBtn('btnRight', () => moveRight = true, () => moveRight = false);
-        bindBtn('btnNitro', () => isNitro = true, () => isNitro = false);
-        bindBtn('btnBrake', () => isBrake = true, () => isBrake = false);
-        bindBtn('btnGas', () => isGas = true, () => isGas = false);
-
-        document.getElementById('playBtn').addEventListener('click', () => {
-            initAudio();
-            const carCfg = CARS_DB.find(c => c.id === selectedCarId) || CARS_DB[0];
-            gameStarted = true; isGameOver = false;
-            runCoins = 0; distanceKm = 0; baseSpeed = 0.95 * carCfg.speedMult; targetX = 5.2; playerCar.position.x = 5.2;
-            playerCar.rotation.y = 0;
-            if (engineGain && audioCtx) engineGain.gain.setTargetAtTime(0.75, audioCtx.currentTime, 0.05);
-            trafficList.forEach((veh, i) => {
-                veh.position.z = -55 * (i + 1);
-                const pool = veh.userData.isLeft ? leftLanes : rightLanes;
-                veh.position.x = pool[Math.floor(Math.random() * pool.length)];
-            });
-            document.getElementById('startScreen').style.display = 'none';
-            document.getElementById('gameOver').style.display = 'none';
-        });
-
-        function revivePlayer() {
-            isGameOver = false;
-            trafficList.forEach((veh, i) => { veh.position.z = -70 - i * 45; });
-            if (engineGain && audioCtx) engineGain.gain.setTargetAtTime(0.75, audioCtx.currentTime, 0.05);
-            document.getElementById('gameOver').style.display = 'none';
-        }
-
-        document.getElementById('restartBtn').addEventListener('click', () => {
-            gameStarted = false; isGameOver = false; saveProgress();
-            document.getElementById('gameOver').style.display = 'none';
-            document.getElementById('startScreen').style.display = 'flex';
-        });
-
-        const vignette = document.getElementById('speedVignette');
-
-        function animate() {
-            requestAnimationFrame(animate);
-            if (!gameStarted || isGameOver) {
-                playerCar.rotation.y += 0.008;
-                flameL.visible = flameR.visible = true;
-                flameL.scale.set(0.95, 0.7 + Math.random() * 0.4, 1);
-                flameR.scale.set(0.95, 0.7 + Math.random() * 0.4, 1);
-                renderer.render(scene, camera);
-                return;
-            }
-
-            const carCfg = CARS_DB.find(c => c.id === selectedCarId) || CARS_DB[0];
-            baseSpeed += 0.00015;
-            if (isNitro) {
-                currentSpeed = baseSpeed * carCfg.nitroMult; camera.fov = THREE.MathUtils.lerp(camera.fov, 76, 0.12);
-                flameL.visible = flameR.visible = true;
-                flameL.scale.set(1.3, 1.0 + Math.random() * 0.85, 1); flameR.scale.set(1.3, 1.0 + Math.random() * 0.85, 1);
-                vignette.style.opacity = '1';
-            } else if (isGas) {
-                currentSpeed = baseSpeed * 1.38; camera.fov = THREE.MathUtils.lerp(camera.fov, 66, 0.1);
-                flameL.visible = flameR.visible = true;
-                flameL.scale.set(1.0, 0.65 + Math.random() * 0.4, 1); flameR.scale.set(1.0, 0.65 + Math.random() * 0.4, 1);
-                vignette.style.opacity = '0';
-            } else if (isBrake) {
-                currentSpeed = baseSpeed * 0.45; camera.fov = THREE.MathUtils.lerp(camera.fov, 54, 0.12);
-                flameL.visible = flameR.visible = false; vignette.style.opacity = '0';
-            } else {
-                currentSpeed = baseSpeed; camera.fov = THREE.MathUtils.lerp(camera.fov, 58, 0.1);
-                flameL.visible = flameR.visible = true;
-                flameL.scale.set(0.75, 0.4 + Math.random() * 0.25, 1); flameR.scale.set(0.75, 0.4 + Math.random() * 0.25, 1);
-                vignette.style.opacity = '0';
-            }
-            camera.updateProjectionMatrix();
-
-            if (engineOsc && audioCtx) {
-                const freq = 58 + currentSpeed * 74;
-                engineOsc.frequency.setTargetAtTime(freq, audioCtx.currentTime, 0.08);
-                if (engineOsc2) engineOsc2.frequency.setTargetAtTime(freq * 0.5, audioCtx.currentTime, 0.08);
-            }
-
-            if (moveLeft) targetX -= 0.22;
-            if (moveRight) targetX += 0.22;
-            targetX = Math.max(1.3, Math.min(9.3, targetX));
-
-            playerCar.position.x = THREE.MathUtils.lerp(playerCar.position.x, targetX, 0.18);
-            playerCar.rotation.z = (playerCar.position.x - targetX) * 0.16;
-            playerCar.rotation.y = (playerCar.position.x - targetX) * 0.08;
-            camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerCar.position.x - 0.7, 0.14);
-
-            roadTex.offset.y -= currentSpeed * 0.062; roadBump.offset.y -= currentSpeed * 0.062;
-            laneLines.forEach(d => { d.position.z += currentSpeed; if (d.position.z > 20) d.position.z = -260; });
-            scenery.forEach(s => { s.position.z += currentSpeed; if (s.position.z > 20) s.position.z = -260; });
-            tunnelGroup.position.z += currentSpeed; if (tunnelGroup.position.z > 35) tunnelGroup.position.z = -250;
-
-            coinsList.forEach(c => {
-                c.rotation.y += 0.09; c.position.z += currentSpeed;
-                if (c.position.z > 18) { c.position.z = -210 - Math.random() * 50; c.position.x = rightLanes[Math.floor(Math.random() * rightLanes.length)]; }
-                if (Math.abs(playerCar.position.x - c.position.x) < 1.5 && Math.abs(playerCar.position.z - c.position.z) < 2.5) {
-                    runCoins += 1; savedCoins += 1; saveProgress(); playCoinSound();
-                    c.position.z = -230 - Math.random() * 40; c.position.x = rightLanes[Math.floor(Math.random() * rightLanes.length)];
-                }
-            });
-
-            trafficList.forEach(veh => {
-                veh.position.z += (currentSpeed - veh.userData.speed);
-                if (veh.position.z > 20) {
-                    veh.position.z = -230 - Math.random() * 60;
-                    const pool = veh.userData.isLeft ? leftLanes : rightLanes;
-                    veh.position.x = pool[Math.floor(Math.random() * pool.length)];
-                }
-                const dx = Math.abs(playerCar.position.x - veh.position.x), dz = Math.abs(playerCar.position.z - veh.position.z);
-                if (dx < 1.75 && dz < (2.0 + veh.userData.halfLen)) {
-                    isGameOver = true; crashCount++; playCrashSound();
-                    if (engineGain && audioCtx) engineGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
-                    document.getElementById('finalDist').innerText = distanceKm.toFixed(1) + ' KM';
-                    document.getElementById('finalCoins').innerText = runCoins;
-                    document.getElementById('gameOver').style.display = 'flex';
-                    if (crashCount % 2 === 0) showInterstitialAd();
-                }
-            });
-
-            distanceKm += currentSpeed * 0.0012;
-            document.getElementById('distVal').innerText = distanceKm.toFixed(1) + ' KM';
-            document.getElementById('coinsVal').innerText = savedCoins;
-            document.getElementById('speedVal').innerText = Math.floor(currentSpeed * 126);
-
-            renderer.render(scene, camera);
-        }
-
-        window.addEventListener('resize', () => {
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight);
-        });
-
-        initAdMob();
-        animate();
-    </script>
-</body>
-</html>
+          }
+          EOF
+          fi
+
+          npm install
+          cp node_modules/three/build/three.min.js www/three.min.js
+          cp node_modules/three/examples/js/loaders/GLTFLoader.js www/GLTFLoader.js
+
+          rm -rf android capacitor.config.json
+          npx cap init "Traffic Racer 3D" "com.trafficracer.game3d" --web-dir www
+          npx cap add android
+          npx cap sync android
+
+      - name: Inject AdMob App ID, Billing Permission & Landscape Lock
+        run: |
+          sed -i 's/mavenCentral()/maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<uses-permission android:name="com.android.vending.BILLING" \/>\n    <application/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<\/application>/        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/>\n    <\/application>/g' android/app/src/main/AndroidManifest.xml
+
+      - name: Build Debug APK & Release AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --max-workers=2
+          ./gradlew bundleRelease --max-workers=2
+
+      - name: Upload APK & AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traffic-Racer-3D-Builds
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
