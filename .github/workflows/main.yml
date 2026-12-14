@@ -27,8 +27,21 @@ jobs:
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Bundle Offline 3D Engine & Setup Capacitor
+      - name: Auto-Organize Assets & Bundle 3D Engine
         run: |
+          mkdir -p www/js www/models www/textures
+          
+          # Move any files uploaded to root into proper www subfolders
+          [ -f index.html ] && mv index.html www/index.html || true
+          mv *.glb www/models/ 2>/dev/null || true
+          mv *.png www/textures/ 2>/dev/null || true
+
+          # Verify index.html exists
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: www/index.html missing! Please upload index.html to your repository."
+            exit 1
+          fi
+
           if [ ! -f package.json ]; then
             cat << 'EOF' > package.json
           {
@@ -45,10 +58,11 @@ jobs:
           }
           EOF
           fi
+
           npm install
-          mkdir -p www/js
           cp node_modules/three/build/three.min.js www/js/three.min.js
           cp node_modules/three/examples/js/loaders/GLTFLoader.js www/js/GLTFLoader.js
+
           rm -rf android capacitor.config.json
           npx cap init "Traffic Racer 3D" "com.trafficracer.game3d" --web-dir www
           npx cap add android
