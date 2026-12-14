@@ -24,6 +24,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Create High-Graphics 3D Game & Setup Capacitor
         run: |
           mkdir -p www
@@ -175,7 +178,6 @@ jobs:
 
                   // 3. ROAD, GRASS & GUARDRAILS
                   const roadWidth = 14;
-                  // Procedural Asphalt Texture
                   const roadCanvas = document.createElement('canvas');
                   roadCanvas.width = 512; roadCanvas.height = 512;
                   const rCtx = roadCanvas.getContext('2d');
@@ -185,7 +187,6 @@ jobs:
                       rCtx.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.08)';
                       rCtx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
                   }
-                  // Solid Yellow Edge Lines
                   rCtx.fillStyle = '#f1c40f';
                   rCtx.fillRect(18, 0, 8, 512);
                   rCtx.fillRect(486, 0, 8, 512);
@@ -203,7 +204,6 @@ jobs:
                   road.receiveShadow = true;
                   scene.add(road);
 
-                  // Green Grass Terrain
                   const grass = new THREE.Mesh(
                       new THREE.PlaneGeometry(400, 400),
                       new THREE.MeshStandardMaterial({ color: 0x3a6b35, roughness: 0.95 })
@@ -213,7 +213,6 @@ jobs:
                   grass.receiveShadow = true;
                   scene.add(grass);
 
-                  // Dashed White Lane Dividers
                   const laneLines = [];
                   const dashGeo = new THREE.PlaneGeometry(0.24, 4.5);
                   const dashMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
@@ -227,7 +226,6 @@ jobs:
                       });
                   }
 
-                  // Striped Guardrails (Orange & White)
                   const railGeo = new THREE.BoxGeometry(0.45, 0.75, 400);
                   const railMat = new THREE.MeshStandardMaterial({ color: 0xbdc3c7, metalness: 0.5, roughness: 0.4 });
                   const leftRail = new THREE.Mesh(railGeo, railMat);
@@ -268,7 +266,6 @@ jobs:
                       createTree(10.5 + Math.random() * 8, z - 6);
                   }
 
-                  // Distant Mountains
                   const mountainMat = new THREE.MeshStandardMaterial({ color: 0x4b6584, roughness: 0.9 });
                   [-55, -25, 30, 65].forEach((mx, idx) => {
                       const hill = new THREE.Mesh(new THREE.ConeGeometry(28 + idx * 4, 32, 7), mountainMat);
@@ -276,7 +273,6 @@ jobs:
                       scene.add(hill);
                   });
 
-                  // Highway Arch Tunnel
                   const tunnelGroup = new THREE.Group();
                   const archGeo = new THREE.CylinderGeometry(8.5, 8.5, 22, 16, 1, true, 0, Math.PI);
                   const archMat = new THREE.MeshStandardMaterial({ color: 0x57606f, side: THREE.DoubleSide, roughness: 0.8 });
@@ -293,23 +289,19 @@ jobs:
                       const bodyMat = new THREE.MeshStandardMaterial({ color: 0x141414, metalness: 0.85, roughness: 0.18 });
                       const carbonMat = new THREE.MeshStandardMaterial({ color: 0x222222, metalness: 0.4, roughness: 0.6 });
 
-                      // Lower Wide Body
                       const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.48, 4.5), bodyMat);
                       lowerBody.position.y = 0.48;
                       lowerBody.castShadow = true;
                       car.add(lowerBody);
 
-                      // Angled Cabin / Roof
                       const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.62, 0.46, 2.1), bodyMat);
                       cabin.position.set(0, 0.9, -0.15);
                       car.add(cabin);
 
-                      // Rear Engine Louvers (Vents)
                       const engineBay = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.12, 1.2), carbonMat);
                       engineBay.position.set(0, 0.76, 1.35);
                       car.add(engineBay);
 
-                      // Aggressive Rear Wing Spoiler
                       const wing = new THREE.Mesh(new THREE.BoxGeometry(2.15, 0.08, 0.38), carbonMat);
                       wing.position.set(0, 1.05, 2.05);
                       const strutL = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.35, 0.25), carbonMat);
@@ -318,7 +310,6 @@ jobs:
                       strutR.position.x = 0.65;
                       car.add(wing, strutL, strutR);
 
-                      // Rear Diffuser & Glowing Y-Shape LED Taillights
                       const diffuser = new THREE.Mesh(new THREE.BoxGeometry(1.95, 0.25, 0.2), carbonMat);
                       diffuser.position.set(0, 0.32, 2.22);
                       car.add(diffuser);
@@ -330,7 +321,6 @@ jobs:
                       tailR.position.set(0.65, 0.62, 2.26);
                       car.add(tailL, tailR);
 
-                      // 4 Wheels
                       const wheelGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.32, 16);
                       const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 0.7 });
                       [[-0.98, 1.35], [0.98, 1.35], [-0.98, -1.35], [0.98, -1.35]].forEach(([wx, wz]) => {
@@ -340,7 +330,6 @@ jobs:
                           car.add(w);
                       });
 
-                      // Twin Exhaust Flames (Visible on Nitro!)
                       const flameGeo = new THREE.ConeGeometry(0.16, 0.9, 8);
                       const flameMat = new THREE.MeshBasicMaterial({ color: 0xff9f1a });
                       const flameL = new THREE.Mesh(flameGeo, flameMat);
@@ -452,7 +441,6 @@ jobs:
                       }
                       camera.updateProjectionMatrix();
 
-                      // Steering & Dynamic Camera Follow
                       if (moveLeft) targetX -= 0.21;
                       if (moveRight) targetX += 0.21;
                       targetX = Math.max(-5.1, Math.min(5.1, targetX));
@@ -462,7 +450,6 @@ jobs:
                       playerCar.rotation.y = (playerCar.position.x - targetX) * 0.08;
                       camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerCar.position.x * 0.55, 0.1);
 
-                      // Scroll Road Texture, Lines, Trees & Tunnel
                       roadTex.offset.y -= currentSpeed * 0.062;
                       laneLines.forEach(dash => {
                           dash.position.z += currentSpeed;
@@ -477,7 +464,6 @@ jobs:
                       tunnelGroup.position.z += currentSpeed;
                       if (tunnelGroup.position.z > 30) tunnelGroup.position.z = -240;
 
-                      // Move Traffic & Check Collision
                       trafficCars.forEach(car => {
                           car.position.z += (currentSpeed - car.userData.speed);
                           if (car.position.z > 18) {
@@ -495,7 +481,6 @@ jobs:
                           }
                       });
 
-                      // Update Score, Distance & Speedometer
                       score += Math.floor(currentSpeed * 3);
                       distanceKm += currentSpeed * 0.0012;
                       document.getElementById('scoreVal').innerText = score;
@@ -548,16 +533,17 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Lock Screen Orientation to Landscape
+      - name: Configure Google Maven Mirror & Landscape Orientation
         run: |
+          sed -i 's/mavenCentral()/maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK & Release AAB
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
-          ./gradlew bundleRelease
+          ./gradlew assembleDebug --max-workers=2
+          ./gradlew bundleRelease --max-workers=2
 
       - name: Upload APK & AAB Artifacts
         uses: actions/upload-artifact@v4
