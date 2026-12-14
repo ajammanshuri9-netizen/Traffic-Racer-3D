@@ -1,236 +1,86 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Traffic Racer 3D</title>
-    <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-        body { overflow: hidden; background: #0f172a; font-family: 'Segoe UI', Roboto, sans-serif; }
-        canvas { display: block; width: 100vw; height: 100vh; }
-        #startScreen {
-            position: absolute; inset: 0; background: linear-gradient(135deg, rgba(10,15,25,0.82), rgba(20,30,48,0.52));
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 30; backdrop-filter: blur(5px); color: #fff; text-align: center;
-        }
-        #startScreen h1 {
-            font-size: 46px; font-weight: 900; font-style: italic; letter-spacing: 2px;
-            background: linear-gradient(90deg, #f59e0b, #ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-            margin-bottom: 6px;
-        }
-        #startScreen p { font-size: 13px; color: #e2e8f0; margin-bottom: 26px; letter-spacing: 2px; }
-        #playBtn {
-            padding: 15px 50px; font-size: 20px; font-weight: 900; border: none; border-radius: 40px;
-            background: linear-gradient(90deg, #f59e0b, #dc2626); color: #fff;
-            box-shadow: 0 8px 28px rgba(239, 68, 68, 0.65); letter-spacing: 2px;
-        }
-        #hudLeft { position: absolute; top: 14px; left: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 5; }
-        .hud-row { display: flex; align-items: center; gap: 10px; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.9); font-weight: 800; font-size: 18px; }
-        .hud-icon { width: 34px; height: 34px; border-radius: 50%; background: rgba(15, 23, 42, 0.55); border: 2px solid rgba(255,255,255,0.85); display: flex; align-items: center; justify-content: center; font-size: 15px; }
-        #hudRight { position: absolute; top: 12px; right: 20px; text-align: right; color: #fff; pointer-events: none; z-index: 5; text-shadow: 0 3px 12px rgba(0,0,0,0.95); }
-        #speedVal { font-size: 46px; font-weight: 900; line-height: 0.95; letter-spacing: -1px; }
-        .kmh-label { font-size: 12px; font-weight: 800; letter-spacing: 1.5px; opacity: 0.95; }
-        #btnHorn { position: absolute; bottom: 108px; left: 22px; z-index: 5; width: 48px; height: 48px; border-radius: 50%; background: rgba(15, 23, 42, 0.6); border: 2px solid rgba(255,255,255,0.75); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; }
-        .steer-pill { position: absolute; bottom: 20px; left: 18px; z-index: 5; width: 158px; height: 68px; border-radius: 34px; background: rgba(15, 23, 42, 0.78); border: 2px solid rgba(255,255,255,0.35); display: flex; align-items: center; justify-content: space-between; padding: 0 14px; }
-        .steer-arrow { width: 46px; height: 54px; display: flex; align-items: center; justify-content: center; color: #fff; font-size: 26px; font-weight: 900; }
-        .steer-title { font-size: 9px; font-weight: 900; color: rgba(255,255,255,0.7); text-align: center; line-height: 1.1; pointer-events: none; }
-        #btnNitro { position: absolute; bottom: 122px; right: 24px; z-index: 5; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle, rgba(14,165,233,0.55), rgba(3,105,161,0.85)); border: 2px solid #7dd3fc; color: #e0f2fe; font-size: 24px; display: flex; align-items: center; justify-content: center; }
-        .pedals-box { position: absolute; bottom: 20px; right: 20px; z-index: 5; display: flex; gap: 14px; align-items: flex-end; }
-        .pedal { background: linear-gradient(180deg, #e2e8f0, #94a3b8); border: 2px solid #fff; border-radius: 8px; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 5px; padding: 6px; }
-        #btnBrake { width: 46px; height: 64px; }
-        #btnGas { width: 44px; height: 84px; }
-        .dot { width: 6px; height: 6px; border-radius: 50%; background: #1e293b; }
-        #gameOver { position: absolute; inset: 0; background: rgba(10, 12, 18, 0.9); display: none; flex-direction: column; align-items: center; justify-content: center; color: #fff; text-align: center; z-index: 25; }
-        #gameOver h1 { font-size: 44px; font-weight: 900; color: #ef4444; margin-bottom: 10px; }
-        #gameOver p { font-size: 18px; color: #cbd5e1; margin-bottom: 24px; }
-        #restartBtn { padding: 14px 42px; font-size: 18px; font-weight: 900; border: none; border-radius: 30px; background: linear-gradient(90deg, #f59e0b, #ef4444); color: #fff; }
-    </style>
-</head>
-<body>
-    <div id="startScreen"><h1>TRAFFIC RACER 3D</h1><p>ULTRA HD SUPERCAR EDITION</p><button id="playBtn">START RACE</button></div>
-    <div id="hudLeft">
-        <div class="hud-row"><div class="hud-icon">🛣️</div><span id="distVal">0.0 KM</span></div>
-        <div class="hud-row"><div class="hud-icon">⭐</div><span><span id="coinsVal">0</span> Coins</span></div>
-    </div>
-    <div id="hudRight"><div id="speedVal">120</div><div class="kmh-label">KM/H</div></div>
-    <div id="btnHorn">📯</div>
-    <div class="steer-pill"><div class="steer-arrow" id="btnLeft">«</div><div class="steer-title">TRAFFIC<br>RACER</div><div class="steer-arrow" id="btnRight">»</div></div>
-    <div id="btnNitro">⚡</div>
-    <div class="pedals-box">
-        <div class="pedal" id="btnBrake"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-        <div class="pedal" id="btnGas"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-    </div>
-    <div id="gameOver"><h1>WRECKED!</h1><p>Distance: <span id="finalDist">0.0 KM</span> &bull; Coins: <span id="finalCoins">0</span></p><button id="restartBtn">RACE AGAIN</button></div>
+name: Build Traffic Racer 3D (APK & AAB)
 
-    <script src="js/three.min.js"></script>
-    <script src="js/GLTFLoader.js"></script>
-    <script>
-        let audioCtx = null, engineOsc = null, engineGain = null, gameStarted = false;
-        function initAudio() {
-            if (audioCtx) return;
-            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            engineOsc = audioCtx.createOscillator();
-            const filter = audioCtx.createBiquadFilter();
-            engineGain = audioCtx.createGain();
-            engineOsc.type = 'sawtooth'; engineOsc.frequency.value = 60;
-            filter.type = 'lowpass'; filter.frequency.value = 220;
-            engineGain.gain.value = 0.08;
-            engineOsc.connect(filter); filter.connect(engineGain); engineGain.connect(audioCtx.destination);
-            engineOsc.start();
-        }
-        function playHorn() {
-            if (!audioCtx) initAudio();
-            [350, 440].forEach(f => {
-                const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
-                osc.type = 'sawtooth'; osc.frequency.value = f;
-                g.gain.setValueAtTime(0.14, audioCtx.currentTime);
-                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
-                osc.connect(g); g.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.35);
-            });
-        }
-        document.getElementById('playBtn').addEventListener('click', () => { initAudio(); gameStarted = true; document.getElementById('startScreen').style.display = 'none'; });
-        document.getElementById('btnHorn').addEventListener('touchstart', e => { e.preventDefault(); playHorn(); });
-        document.getElementById('btnHorn').addEventListener('mousedown', playHorn);
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
 
-        const scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x9bc4eb, 0.0044);
-        const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 350);
-        camera.position.set(5.2, 2.65, 5.8); camera.lookAt(5.2, 0.95, -18);
+jobs:
+  build:
+    runs-on: ubuntu-latest
 
-        const renderer = new THREE.WebGLRenderer({ antialias: true });
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-        renderer.shadowMap.enabled = true;
-        document.body.appendChild(renderer.domElement);
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-        const texLoader = new THREE.TextureLoader();
-        const skyTex = texLoader.load('textures/sky_hd.png');
-        scene.add(new THREE.Mesh(new THREE.SphereGeometry(295, 32, 20), new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })));
-        scene.add(new THREE.HemisphereLight(0xeef6ff, 0x3f6212, 1.0));
-        const sun = new THREE.DirectionalLight(0xfffbeb, 1.35); sun.position.set(25, 48, 25); sun.castShadow = true; scene.add(sun);
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
-        const roadTex = texLoader.load('textures/road_diffuse.png');
-        const roadBump = texLoader.load('textures/road_bump.png');
-        [roadTex, roadBump].forEach(t => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, 28); });
-        const road = new THREE.Mesh(new THREE.PlaneGeometry(22, 480), new THREE.MeshStandardMaterial({ map: roadTex, bumpMap: roadBump, bumpScale: 0.04, roughness: 0.65 }));
-        road.rotation.x = -Math.PI / 2; road.position.z = -190; road.receiveShadow = true; scene.add(road);
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
-        const terrain = new THREE.Mesh(new THREE.PlaneGeometry(460, 480), new THREE.MeshStandardMaterial({ color: 0x3f7032, roughness: 0.9 }));
-        terrain.rotation.x = -Math.PI / 2; terrain.position.set(0, -0.05, -190); scene.add(terrain);
+      - name: Setup Gradle Cache
+        uses: gradle/actions/setup-gradle@v4
 
-        const laneLines = [];
-        for (let z = 15; z > -270; z -= 13) {
-            [-7.5, -3.5, 2.2, 8.2].forEach(x => {
-                const d = new THREE.Mesh(new THREE.PlaneGeometry(0.22, 4.4), new THREE.MeshBasicMaterial({ color: 0xffffff }));
-                d.rotation.x = -Math.PI / 2; d.position.set(x, 0.02, z); scene.add(d); laneLines.push(d);
-            });
-        }
+      - name: Prepare Web Assets & Capacitor Android
+        run: |
+          mkdir -p www
+          cp -f index.html www/ 2>/dev/null || true
+          cp -f *.glb www/ 2>/dev/null || true
+          cp -f *.png www/ 2>/dev/null || true
 
-        const barrier = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.85, 480), new THREE.MeshStandardMaterial({ color: 0xe67e22 }));
-        barrier.position.set(-0.6, 0.42, -190); scene.add(barrier);
+          if [ ! -f www/index.html ]; then
+            echo "ERROR: index.html not found! Upload index.html to the repository."
+            exit 1
+          fi
 
-        const tunnelGroup = new THREE.Group();
-        tunnelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(11.6, 1.4, 16, 40, Math.PI), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 })));
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(11.3, 11.3, 32, 28, 1, true, 0, Math.PI), new THREE.MeshStandardMaterial({ color: 0x1e293b, side: THREE.DoubleSide }));
-        tube.rotation.z = Math.PI / 2; tube.rotation.y = Math.PI / 2; tube.position.z = -16;
-        tunnelGroup.add(tube); tunnelGroup.position.set(0, 0, -220); scene.add(tunnelGroup);
-
-        const gltfLoader = new THREE.GLTFLoader();
-        const playerCar = new THREE.Group(); playerCar.position.set(5.2, 0, 0); scene.add(playerCar);
-        const flameL = new THREE.Mesh(new THREE.ConeGeometry(0.17, 1.15, 14), new THREE.MeshBasicMaterial({ color: 0xffaa00 }));
-        flameL.rotation.x = Math.PI / 2; flameL.position.set(-0.24, 0.46, 2.75);
-        const flameR = flameL.clone(); flameR.position.x = 0.24; playerCar.add(flameL, flameR);
-
-        gltfLoader.load('models/supercar.glb', g => playerCar.add(g.scene));
-
-        const scenery = [];
-        gltfLoader.load('models/tree.glb', g => {
-            for (let z = 10; z > -270; z -= 18) {
-                [-15, 15].forEach((tx, idx) => {
-                    const t = g.scene.clone(); t.position.set(tx, 0, z - idx * 9); scene.add(t); scenery.push(t);
-                });
+          if [ ! -f package.json ]; then
+            cat << 'EOF' > package.json
+          {
+            "name": "traffic-racer-3d",
+            "version": "1.0.0",
+            "dependencies": {
+              "@capacitor/android": "^6.0.0",
+              "@capacitor/core": "^6.0.0",
+              "three": "0.128.0"
+            },
+            "devDependencies": {
+              "@capacitor/cli": "^6.0.0"
             }
-        });
+          }
+          EOF
+          fi
 
-        const trafficList = [], rightLanes = [2.2, 5.2, 8.2], leftLanes = [-3.5, -7.5];
-        gltfLoader.load('models/traffic_car.glb', g => {
-            for (let i = 0; i < 6; i++) {
-                const isLeft = i % 3 === 0, pool = isLeft ? leftLanes : rightLanes;
-                const veh = g.scene.clone();
-                veh.position.set(pool[Math.floor(Math.random() * pool.length)], 0, -48 * (i + 1));
-                veh.userData = { speed: isLeft ? -0.45 : 0.48, isLeft };
-                scene.add(veh); trafficList.push(veh);
-            }
-        });
+          npm install
+          cp node_modules/three/build/three.min.js www/three.min.js
+          cp node_modules/three/examples/js/loaders/GLTFLoader.js www/GLTFLoader.js
 
-        const coinsList = [];
-        for (let i = 0; i < 6; i++) {
-            const c = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.15, 20), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.9 }));
-            c.rotation.z = Math.PI / 2; c.position.set(rightLanes[i % 3], 0.85, -35 - i * 36); scene.add(c); coinsList.push(c);
-        }
+          rm -rf android capacitor.config.json
+          npx cap init "Traffic Racer 3D" "com.trafficracer.game3d" --web-dir www
+          npx cap add android
+          npx cap sync android
 
-        let isGameOver = false, coins = 0, distanceKm = 0, baseSpeed = 0.95, currentSpeed = baseSpeed, targetX = 5.2;
-        let moveLeft = false, moveRight = false, isNitro = false, isBrake = false, isGas = false;
-        const bindBtn = (id, d, u) => {
-            const el = document.getElementById(id);
-            el.addEventListener('touchstart', e => { e.preventDefault(); d(); }); el.addEventListener('touchend', e => { e.preventDefault(); u(); });
-            el.addEventListener('mousedown', d); el.addEventListener('mouseup', u);
-        };
-        bindBtn('btnLeft', () => moveLeft = true, () => moveLeft = false);
-        bindBtn('btnRight', () => moveRight = true, () => moveRight = false);
-        bindBtn('btnNitro', () => isNitro = true, () => isNitro = false);
-        bindBtn('btnBrake', () => isBrake = true, () => isBrake = false);
-        bindBtn('btnGas', () => isGas = true, () => isGas = false);
+      - name: Configure Google Maven Mirror & Landscape Orientation
+        run: |
+          sed -i 's/mavenCentral()/maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
+          sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
 
-        function animate() {
-            requestAnimationFrame(animate);
-            if (!gameStarted || isGameOver) { renderer.render(scene, camera); return; }
-            baseSpeed += 0.00015;
-            currentSpeed = isNitro ? baseSpeed * 1.85 : (isGas ? baseSpeed * 1.38 : (isBrake ? baseSpeed * 0.45 : baseSpeed));
-            flameL.visible = flameR.visible = (isNitro || isGas);
-            if (engineOsc && audioCtx) engineOsc.frequency.setTargetAtTime(55 + currentSpeed * 68, audioCtx.currentTime, 0.08);
+      - name: Build Debug APK & Release AAB
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --max-workers=2
+          ./gradlew bundleRelease --max-workers=2
 
-            if (moveLeft) targetX -= 0.22; if (moveRight) targetX += 0.22;
-            targetX = Math.max(1.3, Math.min(9.3, targetX));
-            playerCar.position.x = THREE.MathUtils.lerp(playerCar.position.x, targetX, 0.18);
-            camera.position.x = THREE.MathUtils.lerp(camera.position.x, playerCar.position.x, 0.14);
-
-            roadTex.offset.y -= currentSpeed * 0.062; roadBump.offset.y -= currentSpeed * 0.062;
-            laneLines.forEach(d => { d.position.z += currentSpeed; if (d.position.z > 20) d.position.z = -260; });
-            scenery.forEach(s => { s.position.z += currentSpeed; if (s.position.z > 20) s.position.z = -260; });
-            tunnelGroup.position.z += currentSpeed; if (tunnelGroup.position.z > 35) tunnelGroup.position.z = -250;
-
-            coinsList.forEach(c => {
-                c.rotation.y += 0.09; c.position.z += currentSpeed;
-                if (c.position.z > 18) { c.position.z = -210; c.position.x = rightLanes[Math.floor(Math.random() * 3)]; }
-                if (Math.abs(playerCar.position.x - c.position.x) < 1.5 && Math.abs(playerCar.position.z - c.position.z) < 2.5) {
-                    coins++; c.position.z = -230;
-                }
-            });
-
-            trafficList.forEach(veh => {
-                veh.position.z += (currentSpeed - veh.userData.speed);
-                if (veh.position.z > 20) {
-                    veh.position.z = -230;
-                    const pool = veh.userData.isLeft ? leftLanes : rightLanes;
-                    veh.position.x = pool[Math.floor(Math.random() * pool.length)];
-                }
-                if (Math.abs(playerCar.position.x - veh.position.x) < 1.75 && Math.abs(playerCar.position.z - veh.position.z) < 4.1) {
-                    isGameOver = true;
-                    document.getElementById('finalDist').innerText = distanceKm.toFixed(1) + ' KM';
-                    document.getElementById('finalCoins').innerText = coins;
-                    document.getElementById('gameOver').style.display = 'flex';
-                }
-            });
-
-            distanceKm += currentSpeed * 0.0012;
-            document.getElementById('distVal').innerText = distanceKm.toFixed(1) + ' KM';
-            document.getElementById('coinsVal').innerText = coins;
-            document.getElementById('speedVal').innerText = Math.floor(currentSpeed * 126);
-            renderer.render(scene, camera);
-        }
-        document.getElementById('restartBtn').addEventListener('click', () => location.reload());
-        animate();
-    </script>
-</body>
-</html>
+      - name: Upload APK & AAB Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Traffic-Racer-3D-Builds
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/bundle/release/app-release.aab
