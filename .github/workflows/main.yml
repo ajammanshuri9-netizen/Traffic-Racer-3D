@@ -19,30 +19,51 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Install Java and Android SDK
+        run: |
+          apt-get update
+          apt-get install -y openjdk-17-jdk wget unzip
+          export ANDROID_HOME=/opt/android-sdk
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -O /tmp/android.zip
+          unzip -q /tmp/android.zip -d /tmp/android-tools
+          mv /tmp/android-tools/cmdline-tools "$ANDROID_HOME/cmdline-tools/latest"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platform-tools" "build-tools;34.0.0" "platforms;android-34" "cmake;3.10.2.4988404" "ndk;23.2.8568313"
+
+      - name: Install Godot Android Templates
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p /tmp/godot-templates
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp -a /tmp/godot-templates/templates/. ~/.local/share/godot/export_templates/4.3.stable/
+          if [ -f /tmp/godot-templates/version.txt ]; then
+            cp /tmp/godot-templates/version.txt ~/.local/share/godot/export_templates/4.3.stable/
+          fi
+
       - name: Extract Game
         run: |
           mkdir -p game
           unzip -q Traffic_Racer_3D_Starter.zip -d game
           PROJECT_FILE=$(find game -name project.godot -print -quit)
-          if [ -z "$PROJECT_FILE" ]; then
-            echo "Godot project not found"
-            exit 1
-          fi
+          test -n "$PROJECT_FILE"
           echo "PROJECT_DIR=$(dirname "$PROJECT_FILE")" >> "$GITHUB_ENV"
 
-      - name: Setup Android signing
+      - name: Configure Godot
         run: |
-          keytool -genkeypair -v \
-            -keystore /tmp/debug.keystore \
-            -storepass android \
-            -alias androiddebugkey \
-            -keypass android \
-            -keyalg RSA -keysize 2048 \
-            -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/debug.keystore" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
-          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+          mkdir -p ~/.config/godot
+          cat > ~/.config/godot/editor_settings-4.3.tres <<'EOF'
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
+          export/android/android_sdk_path = "/opt/android-sdk"
+          EOF
+          adb start-server || true
 
       - name: Create Export Preset
         run: |
@@ -68,19 +89,22 @@ jobs:
           package/signed=true
           EOF
           mkdir -p "$PROJECT_DIR/build"
+          keytool -genkeypair -keystore /tmp/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
 
       - name: Import Game
         run: godot --headless --editor --path "$PROJECT_DIR" --quit
 
       - name: Build APK
         run: |
-          godot --headless --path "$PROJECT_DIR" \
-            --export-debug "Android" \
-            "$PROJECT_DIR/build/TrafficRacer3D.apk"
+          godot --headless --path "$PROJECT_DIR" --export-debug "Android" "$PROJECT_DIR/build/TrafficRacer3D.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: Traffic-Racer-3D-APK
           path: game/**/build/TrafficRacer3D.apk
+          if-no-files-found: error
           
