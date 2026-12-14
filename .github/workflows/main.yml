@@ -27,7 +27,7 @@ jobs:
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Web Assets & Capacitor Android
+      - name: Prepare Assets, Audio, AdMob & Capacitor Android
         run: |
           mkdir -p www
           cp -f index.html www/ 2>/dev/null || true
@@ -45,6 +45,7 @@ jobs:
             "name": "traffic-racer-3d",
             "version": "1.0.0",
             "dependencies": {
+              "@capacitor-community/admob": "^6.0.0",
               "@capacitor/android": "^6.0.0",
               "@capacitor/core": "^6.0.0",
               "three": "0.128.0"
@@ -65,10 +66,12 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Configure Google Maven Mirror & Landscape Orientation
+      - name: Inject AdMob App ID, Billing Permission & Landscape Lock
         run: |
           sed -i 's/mavenCentral()/maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<application/<uses-permission android:name="com.android.vending.BILLING" \/>\n    <application/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<\/application>/        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/>\n    <\/application>/g' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK & Release AAB
         run: |
