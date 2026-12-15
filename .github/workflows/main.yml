@@ -1,4 +1,4 @@
-name: Build Signed Traffic Racer 3D (SDK 36)
+name: Build Signed Traffic Racer 3D (SDK 36 & Billing 8)
 
 on:
   push:
@@ -43,7 +43,7 @@ jobs:
             cat << 'EOF' > package.json
           {
             "name": "traffic-racer-3d",
-            "version": "1.0.0",
+            "version": "1.1.0",
             "dependencies": {
               "@capacitor-community/admob": "^6.0.0",
               "@capacitor/android": "^6.0.0",
@@ -66,14 +66,16 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Set Target SDK 36, AdMob ID & Billing Permission
+      - name: Set SDK 36, Billing Library 8.0.0, Version 2 & AdMob
         run: |
           sed -i 's/mavenCentral()/maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
           sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 36/g' android/variables.gradle
           sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 36/g' android/variables.gradle
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/g' android/variables.gradle
+          sed -i 's/versionCode 1/versionCode 2/g' android/app/build.gradle
+          sed -i 's/versionName "1.0"/versionName "1.1"/g' android/app/build.gradle
+          sed -i 's/dependencies {/dependencies {\n    implementation "com.android.billingclient:billing:8.0.0"/g' android/app/build.gradle
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
-          sed -i 's/<application/<uses-permission android:name="com.android.vending.BILLING" \/>\n    <application/g' android/app/src/main/AndroidManifest.xml
           sed -i 's/<\/application>/        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/>\n    <\/application>/g' android/app/src/main/AndroidManifest.xml
 
       - name: Build Debug APK & Signed Release AAB
