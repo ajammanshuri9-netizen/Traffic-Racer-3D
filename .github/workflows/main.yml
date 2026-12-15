@@ -1,4 +1,4 @@
-name: Build Signed Traffic Racer 3D (SDK 36 & Billing 8)
+name: Build Signed Traffic Racer 3D (Fixed Keystore)
 
 on:
   push:
@@ -36,6 +36,11 @@ jobs:
 
           if [ ! -f www/index.html ]; then
             echo "ERROR: index.html not found!"
+            exit 1
+          fi
+
+          if [ ! -f release-key.jks ]; then
+            echo "ERROR: release-key.jks not found in repository!"
             exit 1
           fi
 
@@ -78,22 +83,21 @@ jobs:
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
           sed -i 's/<\/application>/        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/>\n    <\/application>/g' android/app/src/main/AndroidManifest.xml
 
-      - name: Build Debug APK & Signed Release AAB
+      - name: Build Debug APK & Sign Release AAB with Uploaded Keystore
         run: |
+          cp release-key.jks android/release-key.jks
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --max-workers=2
           ./gradlew bundleRelease --max-workers=2
 
-          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias trafficracer -storepass Azam@1234 -keypass Azam@1234 -dname "CN=Mohd Azam, OU=Gaming, O=AzamStudio, L=Sultanpur, ST=UP, C=IN"
           cp app/build/outputs/bundle/release/app-release.aab app-release-signed.aab
           jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass Azam@1234 -keypass Azam@1234 app-release-signed.aab trafficracer
 
-      - name: Upload Signed AAB, Keystore & APK
+      - name: Upload Signed AAB & APK
         uses: actions/upload-artifact@v4
         with:
           name: Traffic-Racer-3D-PlayStore-Ready
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
             android/app-release-signed.aab
-            android/release-key.jks
