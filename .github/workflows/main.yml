@@ -1,4 +1,4 @@
-name: Build Traffic Racer 3D (APK & AAB)
+name: Build Signed Traffic Racer 3D (SDK 36)
 
 on:
   push:
@@ -27,7 +27,7 @@ jobs:
       - name: Setup Gradle Cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Prepare Assets, Audio, AdMob & Capacitor Android
+      - name: Prepare Assets & Capacitor Android
         run: |
           mkdir -p www
           cp -f index.html www/ 2>/dev/null || true
@@ -35,7 +35,7 @@ jobs:
           cp -f *.png www/ 2>/dev/null || true
 
           if [ ! -f www/index.html ]; then
-            echo "ERROR: index.html not found! Upload index.html to the repository."
+            echo "ERROR: index.html not found!"
             exit 1
           fi
 
@@ -66,24 +66,32 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject AdMob App ID, Billing Permission & Landscape Lock
+      - name: Set Target SDK 36, AdMob ID & Billing Permission
         run: |
           sed -i 's/mavenCentral()/maven { url "https:\/\/maven-central.storage-download.googleapis.com\/maven2\/" }\n        mavenCentral()/g' android/build.gradle
+          sed -i 's/compileSdkVersion = [0-9]*/compileSdkVersion = 36/g' android/variables.gradle
+          sed -i 's/targetSdkVersion = [0-9]*/targetSdkVersion = 36/g' android/variables.gradle
+          sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 24/g' android/variables.gradle
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
           sed -i 's/<application/<uses-permission android:name="com.android.vending.BILLING" \/>\n    <application/g' android/app/src/main/AndroidManifest.xml
           sed -i 's/<\/application>/        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"\/>\n    <\/application>/g' android/app/src/main/AndroidManifest.xml
 
-      - name: Build Debug APK & Release AAB
+      - name: Build Debug APK & Signed Release AAB
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug --max-workers=2
           ./gradlew bundleRelease --max-workers=2
 
-      - name: Upload APK & AAB Artifacts
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias trafficracer -storepass Azam@1234 -keypass Azam@1234 -dname "CN=Mohd Azam, OU=Gaming, O=AzamStudio, L=Sultanpur, ST=UP, C=IN"
+          cp app/build/outputs/bundle/release/app-release.aab app-release-signed.aab
+          jarsigner -verbose -sigalg SHA256withRSA -digestalg SHA-256 -keystore release-key.jks -storepass Azam@1234 -keypass Azam@1234 app-release-signed.aab trafficracer
+
+      - name: Upload Signed AAB, Keystore & APK
         uses: actions/upload-artifact@v4
         with:
-          name: Traffic-Racer-3D-Builds
+          name: Traffic-Racer-3D-PlayStore-Ready
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
-            android/app/build/outputs/bundle/release/app-release.aab
+            android/app-release-signed.aab
+            android/release-key.jks
