@@ -9,7 +9,6 @@
         body { overflow: hidden; background: #090d16; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
         canvas { display: block; width: 100vw; height: 100vh; }
 
-        /* Cinematic Start Screen */
         #startScreen {
             position: absolute; inset: 0;
             background: radial-gradient(circle at 50% 45%, rgba(15,23,42,0.05) 0%, rgba(9,13,22,0.78) 100%);
@@ -59,7 +58,6 @@
             background: rgba(15, 23, 42, 0.8); color: #cbd5e1;
         }
 
-        /* Pro Garage & Store Modal */
         #shopModal {
             position: absolute; inset: 0; background: rgba(6, 10, 18, 0.96); backdrop-filter: blur(10px);
             display: none; flex-direction: column; align-items: center; justify-content: flex-start;
@@ -87,7 +85,6 @@
         .iap-equipped { background: #334155; color: #94a3b8; }
         #closeShop { padding: 11px 36px; border-radius: 24px; border: 1.5px solid #64748b; background: #1e293b; color: #fff; font-weight: 900; margin: 6px 0 14px; letter-spacing: 1px; }
 
-        /* Glassmorphism HUD */
         #hudLeft { position: absolute; top: 14px; left: 16px; display: flex; flex-direction: column; gap: 8px; pointer-events: none; z-index: 5; }
         .hud-pill {
             display: flex; align-items: center; gap: 8px;
@@ -112,7 +109,6 @@
             box-shadow: 0 4px 14px rgba(2, 132, 199, 0.55);
         }
 
-        /* Pro Digital Speedometer */
         #hudRight {
             position: absolute; top: 14px; right: 18px; text-align: right; color: #fff; pointer-events: none; z-index: 5;
             background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(6px);
@@ -122,7 +118,6 @@
         #speedVal { font-size: 38px; font-weight: 900; line-height: 0.95; letter-spacing: -1px; font-style: italic; color: #f8fafc; }
         .kmh-label { font-size: 10px; font-weight: 900; letter-spacing: 2px; color: #38bdf8; margin-top: 2px; }
 
-        /* Controls */
         #btnHorn {
             position: absolute; bottom: 106px; left: 22px; z-index: 5; width: 46px; height: 46px; border-radius: 50%;
             background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(6px);
@@ -160,14 +155,12 @@
         #btnGas { width: 46px; height: 86px; }
         .dot { width: 6px; height: 6px; border-radius: 50%; background: #1e293b; }
 
-        /* High-Speed Nitro Vignette */
         #speedVignette {
             position: absolute; inset: 0; pointer-events: none; opacity: 0; z-index: 2;
             background: radial-gradient(circle, transparent 48%, rgba(56, 189, 248, 0.25) 85%, rgba(245, 158, 11, 0.35) 100%);
             transition: opacity 0.2s;
         }
 
-        /* Game Over Screen */
         #gameOver {
             position: absolute; inset: 0; background: rgba(9, 13, 22, 0.92);
             display: none; flex-direction: column; align-items: center; justify-content: center;
@@ -277,8 +270,9 @@
     <script src="three.min.js"></script>
     <script src="GLTFLoader.js"></script>
     <script>
+        // All 4 Cars Unified Forward Orientation (baseYaw = Math.PI faces away from camera along -Z road)
         const CARS_DB = [
-            { id: 0, modelKey: 'nexus', name: 'NEXUS RX', tag: 'Starter Supercar • 310 KM/H', coinPrice: 0, moneyPrice: 'FREE', speedMult: 1.0, nitroMult: 1.85, baseYaw: 0 },
+            { id: 0, modelKey: 'nexus', name: 'NEXUS RX', tag: 'Starter Supercar • 310 KM/H', coinPrice: 0, moneyPrice: 'FREE', speedMult: 1.0, nitroMult: 1.85, baseYaw: Math.PI },
             { id: 1, modelKey: 'vehicle', name: 'APEX GT-R', tag: 'Locked • Sport Edition • 345 KM/H', coinPrice: 800, moneyPrice: '₹69', speedMult: 1.14, nitroMult: 2.0, baseYaw: Math.PI },
             { id: 2, modelKey: 'car2', name: 'TURBO COUPE', tag: 'Locked • Track Beast • 375 KM/H', coinPrice: 1600, moneyPrice: '₹99', speedMult: 1.24, nitroMult: 2.15, baseYaw: Math.PI },
             { id: 3, modelKey: 'police', name: 'INTERCEPTOR', tag: 'Locked • Police Pursuit • 405 KM/H', coinPrice: 2500, moneyPrice: '₹149', speedMult: 1.35, nitroMult: 2.35, baseYaw: Math.PI }
@@ -310,7 +304,8 @@
 
         let savedCoins = parseInt(localStorage.getItem('tr3d_coins') || '250');
         let isAdFree = localStorage.getItem('tr3d_adfree') === 'true';
-        let userFlipOffsets = JSON.parse(localStorage.getItem('tr3d_flip_offsets') || '{}');
+        // Reset v2 flip offsets so all cars start strictly facing forward
+        let userFlipOffsets = JSON.parse(localStorage.getItem('tr3d_flip_v2') || '{}');
         let ownedCars = JSON.parse(localStorage.getItem('tr3d_owned_cars') || '[0]');
         let selectedCarId = parseInt(localStorage.getItem('tr3d_selected_car') || '0');
         let ownedRoads = JSON.parse(localStorage.getItem('tr3d_owned_roads') || '[0]');
@@ -320,7 +315,7 @@
         function saveProgress() {
             localStorage.setItem('tr3d_coins', savedCoins.toString());
             localStorage.setItem('tr3d_adfree', isAdFree.toString());
-            localStorage.setItem('tr3d_flip_offsets', JSON.stringify(userFlipOffsets));
+            localStorage.setItem('tr3d_flip_v2', JSON.stringify(userFlipOffsets));
             localStorage.setItem('tr3d_owned_cars', JSON.stringify(ownedCars));
             localStorage.setItem('tr3d_selected_car', selectedCarId.toString());
             localStorage.setItem('tr3d_owned_roads', JSON.stringify(ownedRoads));
@@ -626,7 +621,6 @@
         const road = new THREE.Mesh(new THREE.PlaneGeometry(22, 480), roadMat);
         road.rotation.x = -Math.PI / 2; road.position.z = -190; road.receiveShadow = true; scene.add(road);
 
-        // Pro Racing Curbs (Red & White Rumble Strips on Both Edges)
         const curbCanvas = document.createElement('canvas');
         curbCanvas.width = 64; curbCanvas.height = 128;
         const cCtx = curbCanvas.getContext('2d');
@@ -746,14 +740,12 @@
         shadowPlane.rotation.x = -Math.PI / 2; shadowPlane.position.y = 0.03;
         playerCar.add(shadowPlane);
 
-        // Glowing Taillights on Player Car
         const tailGeo = new THREE.BoxGeometry(0.45, 0.14, 0.1);
         const tailMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
         const tailL = new THREE.Mesh(tailGeo, tailMat); tailL.position.set(-0.68, 0.72, 2.28);
         const tailR = new THREE.Mesh(tailGeo, tailMat); tailR.position.set(0.68, 0.72, 2.28);
         playerCar.add(tailL, tailR);
 
-        // Exhaust Flames
         const flameCanvas = document.createElement('canvas');
         flameCanvas.width = 64; flameCanvas.height = 128;
         const fCtx = flameCanvas.getContext('2d');
@@ -823,12 +815,10 @@
                     const isLeft = i % 3 === 0, pool = isLeft ? leftLanes : rightLanes, isBus = (i === 3);
                     const veh = isBus ? baseBus.clone() : baseSedan.clone();
 
-                    // Add Glowing Taillights or Headlights to Traffic
                     const lightColor = isLeft ? 0xffffff : 0xff2222;
-                    const lightZ = isLeft ? 2.1 : 2.1;
                     const lMat = new THREE.MeshBasicMaterial({ color: lightColor });
                     const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.14, 0.1), lMat);
-                    l1.position.set(-0.65, 0.72, lightZ);
+                    l1.position.set(-0.65, 0.72, 2.1);
                     const l2 = l1.clone(); l2.position.x = 0.65;
                     veh.add(l1, l2);
 
